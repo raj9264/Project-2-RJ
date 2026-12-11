@@ -91,7 +91,7 @@ const GameList = (props) => {
     }, [props.reloadGames]);
 
     if (games.length === 0) {
-        return <p className="emptyGames">No games in your library yet.</p>;
+        return <p className="emptyGames">Your library is empty</p>;
     }
 
     return (
