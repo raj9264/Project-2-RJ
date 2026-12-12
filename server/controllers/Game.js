@@ -65,8 +65,28 @@ const updateGame = async (req, res) => {
     }
 };
 
+
+const deleteGame = async (req, res) => {
+    try {
+        const game = await Game.findOneAndDelete({
+            _id: req.body.id,
+            owner: req.session.account._id,
+        });
+
+        if (!game) {
+            return res.status(404).json({ error: 'Game not found' });
+        }
+
+        return res.json({ message: 'Game deleted' });
+    } catch (err) {
+        console.log(err);
+        return res.status(400).json({ error: 'Could not delete game' });
+    }
+};
+
 module.exports = {
     addGame,
     getGames,
-    updateGame
+    updateGame,
+    deleteGame
 };

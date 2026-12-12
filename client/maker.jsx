@@ -91,6 +91,23 @@ const GameCard = (props) => {
         props.triggerReload();
     };
 
+    const handleDelete = async () => {
+        const response = await fetch('/deleteGame', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ id: game._id }),
+        });
+        const data = await response.json();
+
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        props.triggerReload();
+    };
+
     if (editing) {
         return (
             <article className="gameCard">
@@ -116,6 +133,7 @@ const GameCard = (props) => {
             <p>{game.hours} hours played</p>
             <p>Status: {game.status}</p>
             <button onClick={() => setEditing(true)}>Edit</button>
+            <button onClick={handleDelete}>Delete</button>
         </article>
     );
 };
