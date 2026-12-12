@@ -64,12 +64,58 @@ const GameForm = (props) => {
 
 const GameCard = (props) => {
     const game = props.game;
+    const [editing, setEditing] = useState(false);
+
+    const handleUpdate = async (e) => {
+        e.preventDefault();
+
+        const response = await fetch('/updateGame', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id: game._id,
+                title: e.target.querySelector('#editTitle').value,
+                hours: Number(e.target.querySelector('#editHours').value),
+                status: e.target.querySelector('#editStatus').value,
+            }),
+        });
+        const data = await response.json();
+
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        setEditing(false);
+        props.triggerReload();
+    };
+
+    if (editing) {
+        return (
+            <article className="gameCard">
+                <form onSubmit={handleUpdate}>
+                    <input id="editTitle" defaultValue={game.title} required />
+                    <input id="editHours" type="number" min="0" step="1" defaultValue={game.hours} required />
+
+                    <select id="editStatus" defaultValue={game.status}>
+                        <option value="Backlog">Backlog</option>
+                        <option value="Playing">Playing</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                    <button type="submit">Save</button>
+                    <button type="button" onClick={() => setEditing(false)}>Cancel</button>
+                </form>
+            </article>
+        );}
 
     return (
         <article className="gameCard">
             <h3>{game.title}</h3>
             <p>{game.hours} hours played</p>
             <p>Status: {game.status}</p>
+            <button onClick={() => setEditing(true)}>Edit</button>
         </article>
     );
 };
@@ -97,7 +143,7 @@ const GameList = (props) => {
     return (
         <div className="gameList">
             {games.map((game) => (
-                <GameCard key={game._id} game={game} />
+                <GameCard key={game._id} game={game} triggerReload={() => props.reloadGames !== undefined && props.onReload()}/>
             ))}
         </div>
     );
@@ -124,7 +170,7 @@ const App = () => {
 
             <section className="librarySection">
                 <h2>Your Games</h2>
-                <GameList reloadGames={reloadGames} />
+                <GameList reloadGames={reloadGames} onReload={() => setReloadGames(!reloadGames)}/>
             </section>
         </main>
     );

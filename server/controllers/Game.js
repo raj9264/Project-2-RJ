@@ -40,7 +40,33 @@ const getGames = async (req, res) => {
     }
 };
 
+const updateGame = async (req, res) => {
+    const gameData = {
+        title: req.body.title,
+        hours: req.body.hours,
+        status: req.body.status,
+    };
+
+    try {
+        const game = await Game.findOneAndUpdate(
+            { _id: req.body.id, owner: req.session.account._id },
+            gameData,
+            { new: true, runValidators: true }
+        );
+
+        if (!game) {
+            return res.status(404).json({ error: 'Game not found' });
+        }
+
+        return res.json({ game });
+    } catch (err) {
+        console.log(err);
+        return res.status(400).json({ error: 'Could not update game' });
+    }
+};
+
 module.exports = {
     addGame,
     getGames,
+    updateGame
 };

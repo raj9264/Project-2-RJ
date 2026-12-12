@@ -10,6 +10,8 @@ const router = (app) => {
     app.get('/getGames', mid.requiresLogin, controllers.Game.getGames);
     app.post('/addGame', mid.requiresLogin, controllers.Game.addGame);
 
+    app.post('/updateGame', mid.requiresLogin, controllers.Game.updateGame);
+
     app.get('/login', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
     app.post('/login', mid.requiresSecure, mid.requiresLogout,  controllers.Account.login);
 
