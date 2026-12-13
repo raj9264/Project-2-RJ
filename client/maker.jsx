@@ -140,8 +140,19 @@ const GameCard = (props) => {
 
 const GameList = (props) => {
     const [games, setGames] = useState([]);
+    const totalGames = games.length;
+    const totalHours = games.reduce((total, game) => {
+        return total + game.hours;
+    }, 0);
+    const completedGames = games.filter((game) => {
+        return game.status === 'Completed';
+    }).length;
+
     const [search, setSearch] = useState('');
+
+
     const [statusFilter, setStatusFilter] = useState('All');
+
 
     useEffect(() => {
         const loadGames = async () => {
@@ -162,6 +173,12 @@ const GameList = (props) => {
 
     return (
          <>
+         <section className="gameStats">
+            <h2>Stats</h2>
+            <p>Total Games: {totalGames}</p>
+            <p>Total Hours: {totalHours}</p>
+            <p>Completed Games: {completedGames}</p>
+        </section>
         <input
             type="text"
             placeholder="Search games..."
