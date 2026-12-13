@@ -1,4 +1,3 @@
-//replaced pretty much every "Domo" with "Game"
 const models = require('../models');
 const Game = models.Game;
 
@@ -18,6 +17,19 @@ const addGame = async (req, res) => {
     };
 
     try {
+        const account = await models.Account.findById(req.session.account._id);
+
+        if (!account.deluxe) {
+            const gameCount = await Game.countDocuments({
+                owner: req.session.account._id,
+            });
+
+            if (gameCount >= 10) {
+                return res.status(403).json({
+                    error: 'Regular accounts can only keep track of 10 games. Upgrade to DELUXE! for unlimited game storage.', //fork over that cash pal
+                });
+            }
+        }
         const newGame = new Game(gameData);
         await newGame.save();
 

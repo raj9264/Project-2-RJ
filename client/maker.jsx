@@ -2,6 +2,44 @@ const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
 
+const PasswordChange = () => {
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        const currentPassword = e.target.querySelector('#currentPassword').value;
+        const newPassword = e.target.querySelector('#newPassword').value;
+        const confirmPassword = e.target.querySelector('#confirmPassword').value;
+        const response = await fetch('/changePassword', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                currentPassword,
+                newPassword,
+                confirmPassword,
+            }),
+        });
+
+        const data = await response.json();
+        alert(data.message || data.error);
+        if (response.ok) {
+            e.target.reset();
+        }
+    };
+
+    return (
+        <section className="passwordChange">
+            <h2>Change Password</h2>
+            <form onSubmit={handleSubmit}>
+                <input id="currentPassword" type="password" placeholder="Current password" required />
+                <input id="newPassword" type="password" placeholder="New password" required />
+                <input id="confirmPassword" type="password" placeholder="Confirm new password" required />
+                <button type="submit">Change Password</button>
+            </form>
+        </section>
+    );
+};
+
 const GameForm = (props) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -138,16 +176,29 @@ const GameCard = (props) => {
     );
 };
 
-const GameList = (props) => {
-    const [games, setGames] = useState([]);
-    const totalGames = games.length;
-    const totalHours = games.reduce((total, game) => {
+const GameStats = (props) => {
+    const totalGames = props.games.length;
+
+    const totalHours = props.games.reduce((total, game) => {
         return total + game.hours;
     }, 0);
-    const completedGames = games.filter((game) => {
+
+    const completedGames = props.games.filter((game) => {
         return game.status === 'Completed';
     }).length;
 
+    return (
+        <section className="gameStats">
+            <h2>Stats</h2>
+            <p>Total Games: {totalGames}</p>
+            <p>Total Hours: {totalHours}</p>
+            <p>Completed Games: {completedGames}</p>
+        </section>
+    );
+};
+
+const GameList = (props) => {
+    const [games, setGames] = useState([]);
     const [search, setSearch] = useState('');
 
 
@@ -172,13 +223,8 @@ const GameList = (props) => {
     }
 
     return (
-         <>
-         <section className="gameStats">
-            <h2>Stats</h2>
-            <p>Total Games: {totalGames}</p>
-            <p>Total Hours: {totalHours}</p>
-            <p>Completed Games: {completedGames}</p>
-        </section>
+        <>
+        <GameStats games={games} />
         <input
             type="text"
             placeholder="Search games..."
@@ -211,6 +257,34 @@ const GameList = (props) => {
 const App = () => {
     const [reloadGames, setReloadGames] = useState(false);
     const [error, setError] = useState('');
+    const [deluxe, setDeluxe] = useState(false);
+
+    useEffect(() => {
+        const loadDeluxe = async () => {
+            const response = await fetch('/getDeluxe');
+            const data = await response.json();
+
+            if (response.ok) {
+                setDeluxe(data.deluxe);
+            }
+        };
+
+        loadDeluxe();
+    }, []);
+    
+    const toggleDeluxe = async () => {
+        const response = await fetch('/toggleDeluxe', {
+            method: 'POST',
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            setDeluxe(data.deluxe);
+        } else {
+            alert(data.error);
+        }
+    };
 
     return (
         <main className="gameLibrary">
@@ -221,6 +295,20 @@ const App = () => {
             </header>
 
             {error && <p className="errorMessage">{error}</p>}
+
+            <PasswordChange />
+
+            <section className="deluxeSection">
+                <h2>Deluxe Membership</h2>
+                <p>
+                    {deluxe
+                        ? 'You have unlimited game storage!'
+                        : 'Regular accounts can only store up to 10 games.'}
+                </p>
+                <button onClick={toggleDeluxe}>
+                    {deluxe ? 'Disable Deluxe' : 'Upgrade to Deluxe'}
+                </button>
+            </section>
 
             <GameForm
                 setError={setError}

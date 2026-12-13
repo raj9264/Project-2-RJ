@@ -1,3 +1,4 @@
+const bcrypt = require('bcrypt');
 const models = require('../models');
 const Account = models.Account;
 
@@ -59,10 +60,82 @@ const signup = async (req, res) => {
     }
 };
 
+const changePassword = async (req, res) => {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        return res.status(400).json({ error: 'Fill in all fields.' });
+    }
+
+    if (newPassword !== confirmPassword) {
+        return res.status(400).json({ error: 'New passwords do not match.' });
+    }
+
+    try {
+        const account = await Account.findOne({username: req.session.account.username});
+        if (!account) {
+            return res.status(404).json({ error: 'Account not found.' });
+        }
+
+        const matches = await bcrypt.compare(currentPassword, account.password);
+
+        if (!matches) {
+            return res.status(401).json({ error: 'Current password is incorrect.' });
+        }
+
+        account.password = await Account.generateHash(newPassword);
+        await account.save();
+
+        return res.json({ message: 'Password changed successfully.' });
+    } catch (err) {
+        console.log(err);
+        return res.status(500).json({ error: 'Could not change password.' });
+    }
+};
+
+const toggleDeluxe = async (req, res) => {
+    try {
+        const account = await Account.findById(req.session.account._id);
+
+        console.log('Before:', account.deluxe);
+
+        if (!account) {
+            return res.status(404).json({ error: 'Account not found.' });
+        }
+
+        account.deluxe = !account.deluxe;
+        await account.save();
+
+         console.log('After:', account.deluxe);
+
+        return res.json({ deluxe: account.deluxe });
+    } catch (err) {
+        console.log(err);
+        return res.status(500).json({ error: 'Could not update Deluxe membership.' });
+    }
+};
+
+const getDeluxe = async (req, res) => {
+    try {
+        const account = await Account.findById(req.session.account._id);
+
+        if (!account) {
+            return res.status(404).json({ error: 'Account not found.' });
+        }
+
+        return res.json({ deluxe: account.deluxe });
+    } catch (err) {
+        console.log(err);
+        return res.status(500).json({ error: 'Could not retrieve Deluxe status.' });
+    }
+};
 
 module.exports = {
     loginPage,
     login,
     logout,
     signup,
+    changePassword,
+    toggleDeluxe,
+    getDeluxe
 };

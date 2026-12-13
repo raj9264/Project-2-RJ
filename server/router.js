@@ -10,6 +10,11 @@ const router = (app) => {
     app.get('/getGames', mid.requiresLogin, controllers.Game.getGames);
     app.post('/addGame', mid.requiresLogin, controllers.Game.addGame);
 
+    app.post('/changePassword', mid.requiresLogin, controllers.Account.changePassword);
+
+    app.post('/toggleDeluxe', mid.requiresLogin, controllers.Account.toggleDeluxe);
+    app.get('/getDeluxe', mid.requiresLogin, controllers.Account.getDeluxe);
+
     app.post('/updateGame', mid.requiresLogin, controllers.Game.updateGame);
 
     app.post('/deleteGame', mid.requiresLogin, controllers.Game.deleteGame);
@@ -19,7 +24,7 @@ const router = (app) => {
 
     app.post('/signup', mid.requiresSecure, mid.requiresLogout,  controllers.Account.signup);
 
-    app.get('/logout', mid.requiresSecure, mid.requiresLogout,  controllers.Account.logout);
+    app.get('/logout', mid.requiresSecure, mid.requiresLogin,  controllers.Account.logout);
     app.get('/', mid.requiresSecure, mid.requiresLogout,  controllers.Account.loginPage);
 };
 

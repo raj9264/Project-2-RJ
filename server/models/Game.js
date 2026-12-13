@@ -1,4 +1,3 @@
-// this whole file was repurposed from Domo.js
 const mongoose = require('mongoose');
 
 const GameSchema = new mongoose.Schema({
