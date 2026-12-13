@@ -140,6 +140,7 @@ const GameCard = (props) => {
 
 const GameList = (props) => {
     const [games, setGames] = useState([]);
+    const [search, setSearch] = useState('');
 
     useEffect(() => {
         const loadGames = async () => {
@@ -159,11 +160,24 @@ const GameList = (props) => {
     }
 
     return (
+         <>
+        <input
+            type="text"
+            placeholder="Search games..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+        />
+        
         <div className="gameList">
-            {games.map((game) => (
-                <GameCard key={game._id} game={game} triggerReload={() => props.reloadGames !== undefined && props.onReload()}/>
+            {games
+            .filter((game) =>
+                    game.title.toLowerCase().includes(search.toLowerCase())
+                )
+            .map((game) => (
+                <GameCard key={game._id} game={game} triggerReload={props.onReload}/>
             ))}
         </div>
+        </>
     );
 };
 
