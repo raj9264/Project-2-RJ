@@ -141,6 +141,7 @@ const GameCard = (props) => {
 const GameList = (props) => {
     const [games, setGames] = useState([]);
     const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('All');
 
     useEffect(() => {
         const loadGames = async () => {
@@ -167,11 +168,20 @@ const GameList = (props) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
         />
+        <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+        >
+            <option value="All">All Games</option>
+            <option value="Backlog">Backlog</option>
+            <option value="Playing">Playing</option>
+            <option value="Completed">Completed</option>
+        </select>
         
         <div className="gameList">
             {games
             .filter((game) =>
-                    game.title.toLowerCase().includes(search.toLowerCase())
+                    game.title.toLowerCase().includes(search.toLowerCase()) && (statusFilter === 'All' || game.status === statusFilter)
                 )
             .map((game) => (
                 <GameCard key={game._id} game={game} triggerReload={props.onReload}/>
