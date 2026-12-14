@@ -2,7 +2,9 @@ const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
 
+//Form for changing users password
 const PasswordChange = () => {
+    //Sends old and new passwords to server and shows result
     const handleSubmit = async (e) => {
         e.preventDefault();
         const currentPassword = e.target.querySelector('#currentPassword').value;
@@ -40,9 +42,37 @@ const PasswordChange = () => {
     );
 };
 
+
+//Users rates from 1-5 stars. These stars are clickable, and fill in when clicked
+const StarRating = (props) => {
+    const rating = props.rating || 0;
+    const stars = [1, 2, 3, 4, 5];
+
+    return (
+        <span className="starRating">
+            {stars.map((star) => (
+                <button
+                    key={star}
+                    type="button"
+                    className={star <= rating ? 'star filled' : 'star'}
+                    disabled={!props.onChange}
+                    //Clicking the star that's already selected clears the rating. Convenient!
+                    onClick={() => props.onChange(star === rating ? 0 : star)}
+                >
+                    {star <= rating ? '\u2605' : '\u2606'}
+                </button>
+            ))}
+        </span>
+    );
+}
+
+//Form to add a game
 const GameForm = (props) => {
+    const [rating, setRating] = useState(0);
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        
 
         const title = e.target.querySelector('#gameTitle').value;
         const hours = e.target.querySelector('#gameHours').value;
@@ -62,6 +92,7 @@ const GameForm = (props) => {
                 title,
                 hours: Number(hours),
                 status,
+                rating,
             }),
         });
 
@@ -73,6 +104,7 @@ const GameForm = (props) => {
         }
 
         e.target.reset();
+        setRating(0);
         props.setError('');
         props.triggerReload();
     };
@@ -94,16 +126,22 @@ const GameForm = (props) => {
                     <option value="Completed">Completed</option>
                 </select>
 
+                <label>Rating (optional)</label>
+                <StarRating rating={rating} onChange={setRating} />
+
                 <button type="submit">Add Game</button>
             </form>
         </section>
     );
 };
 
+//Shows a game which can be edited when the Edit button is pressed
 const GameCard = (props) => {
     const game = props.game;
     const [editing, setEditing] = useState(false);
+    const [editRating, setEditRating] = useState(game.rating || 0);
 
+    //Sends edited game to server, then reloads the list.
     const handleUpdate = async (e) => {
         e.preventDefault();
 
@@ -117,6 +155,7 @@ const GameCard = (props) => {
                 title: e.target.querySelector('#editTitle').value,
                 hours: Number(e.target.querySelector('#editHours').value),
                 status: e.target.querySelector('#editStatus').value,
+                rating: editRating,
             }),
         });
         const data = await response.json();
@@ -129,6 +168,7 @@ const GameCard = (props) => {
         props.triggerReload();
     };
 
+    //Server deletes the game, then reloads the list.
     const handleDelete = async () => {
         const response = await fetch('/deleteGame', {
             method: 'POST',
@@ -159,6 +199,8 @@ const GameCard = (props) => {
                         <option value="Completed">Completed</option>
                     </select>
 
+                    <StarRating rating={editRating} onChange={setEditRating} />
+
                     <button type="submit">Save</button>
                     <button type="button" onClick={() => setEditing(false)}>Cancel</button>
                 </form>
@@ -170,19 +212,23 @@ const GameCard = (props) => {
             <h3>{game.title}</h3>
             <p>{game.hours} hours played</p>
             <p>Status: {game.status}</p>
+            <StarRating rating={game.rating} />
             <button onClick={() => setEditing(true)}>Edit</button>
             <button onClick={handleDelete}>Delete</button>
         </article>
     );
 };
 
+//Shows the games stats (hours played, rating, and completed games)
 const GameStats = (props) => {
     const totalGames = props.games.length;
 
+    //reduce adds up the hours
     const totalHours = props.games.reduce((total, game) => {
         return total + game.hours;
     }, 0);
 
+    //filter keeps only completed games
     const completedGames = props.games.filter((game) => {
         return game.status === 'Completed';
     }).length;
@@ -197,6 +243,7 @@ const GameStats = (props) => {
     );
 };
 
+//Loads and shows the users games, which are filtered by the search box and status dropdown
 const GameList = (props) => {
     const [games, setGames] = useState([]);
     const [search, setSearch] = useState('');
@@ -204,7 +251,7 @@ const GameList = (props) => {
 
     const [statusFilter, setStatusFilter] = useState('All');
 
-
+    //Re-runs whenever props.reloadGames changes
     useEffect(() => {
         const loadGames = async () => {
             const response = await fetch('/getGames');
@@ -254,9 +301,8 @@ const GameList = (props) => {
     );
 };
 
-const App = () => {
-    const [reloadGames, setReloadGames] = useState(false);
-    const [error, setError] = useState('');
+//Deluxe membership subscription 
+const DeluxeSection = () => {
     const [deluxe, setDeluxe] = useState(false);
 
     useEffect(() => {
@@ -271,7 +317,7 @@ const App = () => {
 
         loadDeluxe();
     }, []);
-    
+
     const toggleDeluxe = async () => {
         const response = await fetch('/toggleDeluxe', {
             method: 'POST',
@@ -287,28 +333,37 @@ const App = () => {
     };
 
     return (
+        <section className="deluxeSection">
+            <h2>Deluxe Membership</h2>
+            <p>
+                {deluxe
+                    ? 'You unlocked unlimited game storage!'
+                    : 'Regular accounts can only store up to 10 games.'}
+            </p>
+            <button onClick={toggleDeluxe}>
+                {deluxe ? 'Disable Deluxe' : 'Upgrade to Deluxe'}
+            </button>
+        </section>
+    );
+};
+
+//Library page
+const App = () => {
+    const [reloadGames, setReloadGames] = useState(false);
+    const [error, setError] = useState('');
+
+    return (
         <main className="gameLibrary">
             <header className="libraryHeader">
                 <p>PROJECT 2</p>
-                <h1>My Game Library</h1>
-                <p>Keep track of the games you play.</p>
+                <h1>Game Library</h1>
             </header>
 
             {error && <p className="errorMessage">{error}</p>}
 
             <PasswordChange />
 
-            <section className="deluxeSection">
-                <h2>Deluxe Membership</h2>
-                <p>
-                    {deluxe
-                        ? 'You have unlimited game storage!'
-                        : 'Regular accounts can only store up to 10 games.'}
-                </p>
-                <button onClick={toggleDeluxe}>
-                    {deluxe ? 'Disable Deluxe' : 'Upgrade to Deluxe'}
-                </button>
-            </section>
+            <DeluxeSection />
 
             <GameForm
                 setError={setError}
@@ -323,6 +378,7 @@ const App = () => {
     );
 };
 
+//Runs when page loads
 const init = () => {
     const root = createRoot(document.getElementById('app'));
     root.render(<App />);

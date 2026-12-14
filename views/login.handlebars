@@ -2,21 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Project 2 - Game Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Game Library - Log in</title>
+  
   <link rel="stylesheet" type="text/css" href="/assets/style.css"/>
 </head>
 <body>
   <nav>
-    <h2>PROJECT 2</h2>
-    <div class="navlink"><a id="loginButton" href="/login">Login</a></div>
-    <div class="navlink"><a id="signupButton" href="/signup">Sign up</a></div>
+    <h2 class="brand">GAME LIBRARY</h2>
+    <div class="navLinks">
+      <a id="loginButton" href="/login">Login</a>
+      <a id="signupButton" href="/signup">Sign up</a>
+    </div>
   </nav>
+
+  <main class="loginPage">
+    <h1>With this site, you can keep track of games you play</h1>
 
   <section id="content"></section>
 
   <div id="loginMessage" class="hidden">
-    <h3><span id="errorMessage"></span></h3>
-  </div>
+      <p id="errorMessage"></p>
+    </div>
+  </main>
 
   <script src="/assets/loginBundle.js"></script>
 </body>

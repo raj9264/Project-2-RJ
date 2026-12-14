@@ -1,8 +1,10 @@
+//Shows error message on login page
 const handleError = (message) => {
   document.getElementById('errorMessage').textContent = message;
   document.getElementById('loginMessage').classList.remove('hidden');
 };
 
+//Sends a POST request and follows any redirect or shows any error from server
 const sendPost = async (url, data, handler) => {
   const response = await fetch(url, {
     method: 'POST',
@@ -28,6 +30,7 @@ const sendPost = async (url, data, handler) => {
   }
 };
 
+//Hides the error
 const hideError = () => {
     document.getElementById('loginMessage').classList.add('hidden');
 };

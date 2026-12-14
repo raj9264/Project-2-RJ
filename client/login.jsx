@@ -2,6 +2,7 @@ const helper = require('./helper.js');
 const React = require('react');
 const {createRoot} = require('react-dom/client');
 
+//Sends a request to login after both the username and password are filled out
 const handleLogin = (e) =>{
     e.preventDefault();
     helper.hideError();
@@ -18,6 +19,7 @@ const handleLogin = (e) =>{
     return false;
 }
 
+//Sends a request to signup after both the username and password are filled out
 const handleSignup = (e) =>{
     e.preventDefault();
     helper.hideError();
@@ -35,7 +37,8 @@ const handleSignup = (e) =>{
     return false;
 }
 
-const LoginWindow = (props) => {
+//Login form
+const LoginWindow = () => {
     return (
         <form id="loginForm"
             name="loginForm"
@@ -44,16 +47,18 @@ const LoginWindow = (props) => {
             method="POST"
             className="mainForm"
         >
-                <label htmlFor="username">Username: </label>
-                <input id="user" type="text" name="username" placeholder="username" />
-                <label htmlFor="pass">Password: </label>
-                <input id="pass" type="password" name="pass" placeholder="password" />
-                <input className="formSubmit" type="submit" value="Sign in" />
+            <p className="formHint">Sign in to view your library.</p>
+            <label htmlFor="user">Username: </label>
+            <input id="user" type="text" name="username" placeholder="username" />
+            <label htmlFor="pass">Password</label>
+            <input id="pass" type="password" name="pass" placeholder="password" />
+            <input className="formSubmit" type="submit" value="Sign in" />
         </form>    
     );
 };
 
-const SignupWindow = (props) => {
+//Signup form
+const SignupWindow = () => {
     return (
         <form id="signupForm"
             name="signupForm"
@@ -62,17 +67,25 @@ const SignupWindow = (props) => {
             method="POST"
             className="mainForm"
         >
-                <label htmlFor="username">Username: </label>
-                <input id="user" type="text" name="username" placeholder="username" />
-                <label htmlFor="pass">Password: </label>
-                <input id="pass" type="password" name="pass" placeholder="password" />
-                <label htmlFor="pass">Password: </label>
-                <input id="pass2" type="password" name="pass2" placeholder="retype password" />
-                <input className="formSubmit" type="submit" value="Sign up" />
+            <h2>Create your account</h2>
+            <p className="formHint">Free accounts can store up to 10 games.</p>
+            <label htmlFor="user">Username: </label>
+            <input id="user" type="text" name="username" placeholder="username" />
+            <label htmlFor="pass">Password: </label>
+            <input id="pass" type="password" name="pass" placeholder="password" />
+            <label htmlFor="pass2">Retype password</label>
+            <input id="pass2" type="password" name="pass2" placeholder="retype password" />
+            <input className="formSubmit" type="submit" value="Sign up" />
         </form>    
     );
 };
 
+const setActiveTab = (activeButton, inactiveButton) => {
+    activeButton.classList.add('active');
+    inactiveButton.classList.remove('active');
+};
+
+//Makes login and signup links after the page loads
 const init = () => {
     const loginButton = document.getElementById('loginButton');
     const signupButton = document.getElementById('signupButton');
@@ -81,12 +94,16 @@ const init = () => {
 
     loginButton.addEventListener('click', (e) => {
         e.preventDefault();
+        helper.hideError();
+        setActiveTab(loginButton, signupButton);
         root.render( <LoginWindow /> );
         return false;
     });
 
     signupButton.addEventListener('click', (e) => {
         e.preventDefault();
+        helper.hideError();
+        setActiveTab(loginButton, signupButton);
         root.render( <SignupWindow /> );
         return false;
     });

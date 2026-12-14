@@ -11,13 +11,42 @@ body {
 }
 
 nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 15px 5%;
-    border-bottom: 1px solid #52675A;
+    border-bottom: 1px solid #506458;
 }
 
 nav a {
-    color: #E9E4D8;
+    color: #e7e2d5;
     text-decoration: none;
+}
+
+.brand { 
+    margin: 0; 
+    font-size: 1.1rem; 
+    letter-spacing: 0.08em; 
+    color: #fdfbf3; 
+}
+
+.navLinks { 
+    display: flex; 
+    gap: 8px; 
+}
+
+.navLinks a { 
+    padding: 6px 14px; 
+    border-radius: 4px; 
+}
+
+.navLinks a:hover { 
+    background-color: #33423a; 
+}
+
+.navLinks a.active { 
+    background-color: #4a5f52; 
+    color: #fffdf6; 
 }
 
 .gameLibrary {
@@ -119,10 +148,133 @@ button:hover {
     color: #252D2A;
 }
 
-.emptyGames {
-    color: #E9E4D8;
+.notFound {
+    width: 85%;
+    max-width: 600px;
+    margin: 80px auto;
+    text-align: center;
 }
 
-.hidden {
-    display: none;
+.notFound h1 {
+    margin: 0;
+    font-size: 5rem;
+    color: #F7F5EF;
+}
+
+.notFound .homeLink {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 10px 18px;
+    border: 1px solid #52675A;
+    color: #E9E4D8;
+    text-decoration: none;
+}
+
+.notFound .homeLink:hover {
+    background-color: #52675A;
+}
+
+.starRating { 
+    display: inline-block; 
+    margin: 6px 0; 
+}
+
+.starRating .star { 
+    padding: 0 2px; 
+    border: none; 
+    background: none;
+    color: #52675A; 
+    font-size: 1.5rem; 
+    cursor: pointer; 
+}
+
+.starRating .star.filled {
+    color: #E6B84A; 
+}
+
+.starRating .star:disabled { 
+    cursor: default; 
+}
+
+.loginPage { 
+    width: 90%; 
+    max-width: 420px; 
+    margin: 50px auto; 
+    text-align: center; 
+}
+
+.loginPage h1 { 
+    margin: 0 0 8px; 
+    font-size: 2rem; 
+    color: #F7F5EF; 
+}
+
+.tagline { 
+    margin: 0 0 28px; 
+    color: #B9B5A8; 
+}
+
+.mainForm { 
+    padding: 28px; 
+    text-align: left; 
+    background-color: #2D3732;
+        border: 1px solid #52675A; 
+}
+
+.mainForm h2 { 
+    margin: 0 0 4px; 
+    color: #F7F5EF; 
+}
+
+.formHint { 
+    margin: 0 0 18px; 
+    font-size: 0.9rem; 
+    color: #B9B5A8; 
+}
+.mainForm label { 
+    display: block; 
+    margin: 14px 0 6px; 
+    font-size: 0.9rem; 
+}
+
+.mainForm input[type="text"], .mainForm input[type="password"] {
+    width: 100%; 
+    padding: 11px; 
+    background-color: #E9E4D8; 
+    color: #252D2A;
+    border: 1px solid #52675A; 
+    font-size: 16px; 
+}
+
+.mainForm input:focus { 
+    outline: 2px solid #D18A56; 
+    outline-offset: 1px; 
+}
+
+.formSubmit { 
+    width: 100%; 
+    margin-top: 22px; 
+    padding: 12px; 
+    background-color: #D18A56;
+        color: #252D2A; 
+        border: none; 
+        font-size: 16px;
+        font-weight: bold; 
+         cursor: pointer; 
+}
+
+.formSubmit:hover { 
+    background-color: #E09B68; 
+}
+
+#loginMessage { 
+    margin-top: 16px; 
+    padding: 10px 14px; 
+    background-color: #3B2A28;
+        border: 1px solid #C4635A; 
+        color: #F3C9C4; 
+}
+
+#loginMessage p { 
+    margin: 0; 
 }

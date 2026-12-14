@@ -2,19 +2,21 @@ const bcrypt = require('bcrypt');
 const models = require('../models');
 const Account = models.Account;
 
+//Creates login and signup page
 const loginPage = (req, res) => {
     return res.render('login');
 };
 
-
+//Ends current session and sends the user back to login page
 const logout = (req, res) => {
     req.session.destroy();
     res.redirect('/');
 };
 
+//Starts the project if the username and password match
 const login = (req, res) => {
-    const username = `${req.body.username}`;
-    const pass = `${req.body.pass}`;
+    const username = `${req.body.username || ''}`; //'||' prevents undefined from getting through. Used for signup too
+    const pass = `${req.body.pass || ''}`;
 
     if(!username || !pass) {
         return res.status(400).json({ error: 'All fields are required!' });
@@ -31,11 +33,11 @@ const login = (req, res) => {
     });
 };
 
-
+//Lets the user create a new account, then logs them in
 const signup = async (req, res) => {
-    const username = `${req.body.username}`;
-    const pass = `${req.body.pass}`;
-    const pass2 = `${req.body.pass2}`;
+    const username = `${req.body.username || ''}`;
+    const pass = `${req.body.pass || ''}`;
+    const pass2 = `${req.body.pass2 || ''}`;
 
     if (!username || !pass || !pass2) {
         return res.status(400).json({ error: 'All fields are required!' });
@@ -52,14 +54,15 @@ const signup = async (req, res) => {
         req.session.account = Account.toAPI(newAccount);
         return res.json({ redirect: '/maker' });
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if(err.code === 11000) {
             return res.status(400).json({ error: 'Username already in use!' });
         }
-        return res.status(500).json({ error: 'An error occured!' });
+        return res.status(500).json({ error: 'An error occurred!' });
     }
 };
 
+//Lets the user change their current password to a new one
 const changePassword = async (req, res) => {
     const { currentPassword, newPassword, confirmPassword } = req.body;
 
@@ -88,16 +91,18 @@ const changePassword = async (req, res) => {
 
         return res.json({ message: 'Password changed successfully.' });
     } catch (err) {
-        console.log(err);
+        console.error(err);
         return res.status(500).json({ error: 'Could not change password.' });
     }
 };
 
+//Controls Deluxe membership
 const toggleDeluxe = async (req, res) => {
     try {
         const account = await Account.findById(req.session.account._id);
 
-        console.log('Before:', account.deluxe);
+        //testing
+        //console.log('Before:', account.deluxe);
 
         if (!account) {
             return res.status(404).json({ error: 'Account not found.' });
@@ -106,15 +111,17 @@ const toggleDeluxe = async (req, res) => {
         account.deluxe = !account.deluxe;
         await account.save();
 
-         console.log('After:', account.deluxe);
+        //testing
+        //console.log('After:', account.deluxe);
 
         return res.json({ deluxe: account.deluxe });
     } catch (err) {
-        console.log(err);
+        console.error(err);
         return res.status(500).json({ error: 'Could not update Deluxe membership.' });
     }
 };
 
+//Checks if the user is a Deluxe member or not
 const getDeluxe = async (req, res) => {
     try {
         const account = await Account.findById(req.session.account._id);
@@ -125,7 +132,7 @@ const getDeluxe = async (req, res) => {
 
         return res.json({ deluxe: account.deluxe });
     } catch (err) {
-        console.log(err);
+        console.error(err);
         return res.status(500).json({ error: 'Could not retrieve Deluxe status.' });
     }
 };

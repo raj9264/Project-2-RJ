@@ -1,6 +1,7 @@
 const controllers = require('./controllers');
 const mid = require('./middleware');
 
+//Connects each URL to its middleware and controller
 const router = (app) => {
 
     app.get('/maker', mid.requiresLogin, (req, res) => {
@@ -26,6 +27,8 @@ const router = (app) => {
 
     app.get('/logout', mid.requiresSecure, mid.requiresLogin,  controllers.Account.logout);
     app.get('/', mid.requiresSecure, mid.requiresLogout,  controllers.Account.loginPage);
+
+    app.use((req, res) => res.status(404).render('notFound'));
 };
 
 module.exports = router;
